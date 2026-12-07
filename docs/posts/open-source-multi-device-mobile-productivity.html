@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="zh">
+   <head>
+      <title>通过开源工具提升多端协同的移动生产力 - Waterblock79's website</title>
+      <meta name="viewport" content="width=device-width,initial-scale=1" />
+      <link rel="stylesheet" type="text/css" href="/assets/styles.css" />
+      <link rel="icon" type="image/png" href="/assets/icon.png" />
+      <meta name="color-scheme" content="light dark">
+      <meta name="description" content="使用 ZeroTier + Windows RDP 实现远程桌面；通过 Syncthing 进行多端数据同步、LocalSend 进行文件传输，并使用 Obsidian 预览或编辑工作区的文件" />
+
+      <link
+         rel="stylesheet"
+         href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css"
+      />
+
+      <script
+         async
+         src="https://www.googletagmanager.com/gtag/js?id=G-YFC9SHL1Q7"
+      ></script>
+      <script>
+         window.dataLayer = window.dataLayer || [];
+         function gtag() {
+            dataLayer.push(arguments);
+         }
+         gtag("js", new Date());
+         gtag("config", "G-YFC9SHL1Q7");
+      </script>
+
+      <link
+         rel="stylesheet"
+         href="https://cdn.jsdelivr.net/npm/github-markdown-css/github-markdown.css"
+      />
+      <link
+         rel="stylesheet"
+         href="https://cdn.jsdelivr.net/npm/highlight.js/styles/github.min.css"
+         id="highlightjs-css"
+      />
+      <script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.12.0/build/highlight.min.js"></script>
+
+      <script>
+         if (window.matchMedia("(prefers-color-scheme: dark)").matches) {
+            document.querySelector("#highlightjs-css").href =
+               "https://cdn.jsdelivr.net/npm/highlight.js/styles/atom-one-dark.min.css";
+         }
+      </script>
+
+      <style>
+         @media screen and (max-width: 512px) {
+            body {
+               padding: 1.5em 0;
+            }
+            .post-header {
+               justify-content: center;
+            }
+            .post-header .back {
+               display: none;
+            }
+            .post-content {
+               box-shadow: none;
+               padding: 1.5em 0;
+            }
+            ul {
+               padding-inline-start: 1em;
+            }
+         }
+
+         body {
+            padding: 1em;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+         }
+
+         .post-content {
+            max-width: 50em;
+            width: 100%;
+         }
+
+         .post-header {
+            max-width: 56em;
+         }
+      </style>
+      
+      <script type="module">
+         import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.esm.min.mjs";
+         mermaid.run({
+            querySelector: ".language-mermaid",
+         });
+      </script>
+   </head>
+   <body>
+      <a class="post-header" href="/">
+         <div class="back">❮ 返回</div>
+         <div class="site">waterblock79 的小站</div>
+      </a>
+      <div class="post-menu post-menu-home">
+         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="icon"><title>home</title><path d="M10,20V14H14V20H19V12H22L12,3L2,12H5V20H10Z"></path></svg>
+      </div>
+      <div class="post-menu">
+         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="icon"><path d="M3,6H21V8H3V6M3,11H21V13H3V11M3,16H21V18H3V16Z"></path></svg>
+         <div class="titles-container">
+            <div class="titles">
+               <span class="btn" id="share-btn">
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="btn-icon"><title>share</title><path d="M21,12L14,5V9C7,10 4,15 3,20C5.5,16.5 9,14.9 14,14.9V19L21,12Z" /></svg>
+                  <span>分享</span>
+               </span>
+               <span class="btn" id="view-source-btn">
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="btn-icon"><title>code-tags</title><path d="M14.6,16.6L19.2,12L14.6,7.4L16,6L22,12L16,18L14.6,16.6M9.4,16.6L4.8,12L9.4,7.4L8,6L2,12L8,18L9.4,16.6Z" /></svg>
+                  <span>查看源代码</span>
+               </span>
+               <!--<h3 style="margin: 0 0 0.25em 0;">目录</h3>-->
+            </div>
+            
+         </div>
+      </div>
+      <div class="card post-content">
+         <div class="title">通过开源工具提升多端协同的移动生产力</div>
+         <div class="subtitle">
+            2026-12-06 16:47
+         </div>
+         <div class="content markdown-body"><p>很多时候，我们可能需要在教室、图书馆或其他地方使用电脑上的软件、或是访问工作区中的文件，例如编辑 Office 或 Markdown 文档、访问 AI Agent 或者使用专业软件。在这样的情况下，我们可以随身携带笔记本电脑，但是受限于电脑的重量和续航，这并不是一个很完美的解决方案。</p>
+<p>而手机或平板虽然比较轻便、且具有较长的续航，但却无法直接访问电脑上的软件和文件。因此，本文介绍了多种使用开源工具、实现平板远程访问电脑（及工作区中文件）的方法，以便在不携带电脑的情况下，通过多端协同的方式提升移动生产力。</p>
+<p><img src="./open-source-multi-device-mobile-productivity/productivity-pareto.svg" alt="“生产力与设备重量的‘帕累托前沿’”"></p>
+<h2>ZeroTier 虚拟组网 + Windows RDP 远程桌面</h2>
+<p>我们可以通过 ZeroTier 实现虚拟组网，让电脑和平板即使相隔很远，也能够像在同局域网下一样相互访问，然后使用 Windows 自带的 RDP 实现低延迟的远程桌面（使用平板远程操控电脑）。</p>
+<p>相对于 Moonlight 等串流软件，这一方案更加节约流量、对带宽的要求更低；且 Windows 官方的 RDP 对触摸屏的体验相当好，使用官方的 App 能够实现类似 Surface 的触屏体验，并且几乎完美支持外接键鼠。</p>
+<p><img src="open-source-multi-device-mobile-productivity/rdp-screenshot.jpg" alt="在平板上使用 Windows App + ZeroTier 进行远程桌面"></p>
+<ul>
+<li>
+<p><strong>配置方法</strong></p>
+<blockquote>
+<p>如果只需要在内网远程访问（比如电脑、平板都连接的是校园网），可以直接跳转到第 5 步；</p>
+</blockquote>
+<ol>
+<li>在电脑和平板端分别 <a href="https://www.zerotier.com/download/">下载并安装 ZeroTier</a>，电脑端 ZeroTier 需要开机自启，平板端需要允许 ZeroTier 创建 VPN；<br>
+然后在 <a href="https://central.zerotier.com/">ZeroTier</a> 注册账号，并创建一个网络，记住网络 ID（网络名称下面的一串字符，例如 <code>a2e54d7f2fc756f1</code>）；</li>
+<li>在电脑、平板端加入并连接到这个网络，然后在管理中允许（Authorize）这两个设备访问这个网络，记住这两个设备的 ZT IP（例如 <code>10.62.200.55</code>）；</li>
+<li>现在这两个设备已经可以互相访问了（即使不在一个局域网下），可以通过 <code>ping</code> ZT IP 测试设备是否连通；</li>
+<li>在 Windows 端开启远程桌面功能：
+<ul>
+<li>Windows 专业版：设置 &gt; 系统 &gt; 远程桌面；</li>
+<li>Windows 家庭版：可以通过工具免重装升级到 Windows 专业版，即可开启远程桌面功能。</li>
+</ul>
+</li>
+<li>在平板端下载 Windows App（<a href="https://apps.apple.com/cn/app/windows-app-mobile/id714464092?platform=ipad">App Store</a> / <a href="https://play.google.com/store/apps/details?id=com.microsoft.rdc.androidx">Google Play</a>），并：
+<ol>
+<li>点击添加设备，选择“电脑连接”；<br>
+其中“电脑名称”为 IP + 端口 3389，例如 <code>10.62.200.55:3389</code>；<br>
+“用户账户”为这台电脑所登 Microsoft 账户的邮箱（e.g. <code>mail@outlook.com</code>）、密码；<br>
+还可以选择重定向音频、剪贴板、存储（将平板存储挂载为 Windows 上的一个磁盘）等；<br>
+以及自定义分辨率（设置一个比较低的分辨率可以节约流量，例如 1014 x 720、100% 缩放）</li>
+<li>推荐在设置 - 常规中开启“在可用时使用扫描码输入”，这样可以让外接的实体键盘使用 Windows 内置输入法、或者使用快捷键（就像直接用键盘连接电脑一样！），而不是只能使用平板上的输入法打字。</li>
+</ol>
+</li>
+<li>现在 Windows 电脑只需要开机，在平板端连接上 ZeroTier 后，就可以随时随地用 Windows App 远程桌面自己的 Windows 电脑了！实测同城连接的延迟在 30±10 ms 左右，流量消耗只有每小时几十 MB（分辨率 1014 x 720 下）。</li>
+</ol>
+</li>
+<li>
+<p><strong>已知问题</strong></p>
+<ol>
+<li>如果平板端 ZeroTier 创建 VPN 失败，请尝试关闭其他“始终开启的 VPN”，或者网络环境比较复杂的话、也可以尝试其它内网穿透方案。</li>
+<li>使用实体键盘时，实体键盘上的 Win 键、Alt + Tab 等快捷键会和平板自带的快捷键冲突，导致呼出语音助手等问题。</li>
+<li>使用自带的虚拟键盘时，虚拟键盘会占满屏幕的下半部分，挡住画面；而 Windows 自带的屏幕键盘功能在 RDP 下无法正确缩放，会显示的非常小。</li>
+</ol>
+</li>
+<li>
+<p><strong>更多玩法</strong><br>
+我们还可以通过端口转发、让局域网 A 下的电脑访问局域网 B 中的资源，在 Android 平板中、可以使用 Termux 终端执行 <code>socat</code> 命令进行端口转发：</p>
+<pre><code class="language-sh">socat TCP-LISTEN:[中转设备监听端口],fork,reuseaddr,<span class="hljs-built_in">bind</span>=[中转设备 ZT IP] TCP:[目标设备在局域网 B 中的 IP:Port]
+</code></pre>
+<p>然后就可以使用中转设备 ZT IP + 监听端口访问远程资源了（例如命令 <code>socat TCP-LISTEN:2211,fork,reuseaddr,bind=10.62.200.56 TCP:192.168.0.1:22</code> 将 <code>192.168.0.1:22</code> 转发到 <code>10.62.200.56:2211</code>）。</p>
+<p><img src="open-source-multi-device-mobile-productivity/zerotier-virtual-network.svg" alt="ZeroTier 虚拟组网的结构示意图"></p>
+</li>
+</ul>
+<h2>LocalSend 内网互传文件</h2>
+<p>使用 <a href="https://localsend.org/zh-CN">LocalSend</a> 可以让局域网内的设备方便地互相传输文件，只需要在需要传输文件的两个设备上安装并打开 LocalSend，即可自动发现彼此并相互传输文件，就像下面这样：</p>
+<p><img src="open-source-multi-device-mobile-productivity/localsend-screenshot.png" alt="使用 LocalSend 发送文件"></p>
+<p>此外，LocalSend 还支持生成内网的分享链接，可以很方便地通过链接和局域网下的其他用户分享文件（即使他们没有安装 LocalSend）。</p>
+<h2>Syncthing 多端文件同步</h2>
+<p>使用 Syncthing 可以在电脑、平板和手机间自动同步工作区中的文件，即使设备不处于同一局域网下，也能够通过 NAT 打洞或中转服务器实现文件同步。并且，Syncthing 无需中央服务器，数据可以只在需要文件同步的设备上存储（例如电脑、平板、手机三端各一份）。</p>
+<p><img src="open-source-multi-device-mobile-productivity/syncthing-screenshot.png" alt="Syncthing 电脑端管理页面"></p>
+<ul>
+<li>
+<p><strong>配置方法</strong><br>
+只需在要进行文件同步的设备上安装 Syncthing：</p>
+<ul>
+<li><a href="https://syncthing.net/downloads/">Windows / MacOS / Linux</a></li>
+<li><a href="https://github.com/researchxxl/syncthing-android">Android (Syncthing-Fork)</a></li>
+<li><a href="https://mobiussync.com/">iOS (Möbius Sync)</a></li>
+</ul>
+<p>并添加需要同步的文件夹即可。在添加时，还可以选择同步模式（仅发送、发送 &amp; 接收等）、忽略文件夹（例如忽略临时文件夹）等。</p>
+</li>
+<li>
+<p><strong>已知问题</strong><br>
+在移动端需要允许同步软件持续在后台运行，否则可能无法及时同步。</p>
+</li>
+<li>
+<p><strong>更多玩法</strong><br>
+为了在移动端预览或编辑工作区中的文件，可以使用 <a href="https://obsidian.md/zh/"><strong>Obsidian</strong></a><sup class="footnote-ref"><a href="#fn1" id="fnref1">[1]</a></sup> 打开移动端上的工作区文件夹。存在的一些已知问题是，Obsidian 在默认情况下和（GitHub Flavored）Markdown 的表现不完全一致，如果需要更一致的体验，可以通过开启“严格换行”、关闭“使用 Wiki 链接”等改善。</p>
+<p><img src="open-source-multi-device-mobile-productivity/obsidian-screenshot.jpg" alt="使用 Obsidian 在移动端打开工作区"></p>
+</li>
+</ul>
+<p><img src="open-source-multi-device-mobile-productivity/syncthing-screenshot-android.jpg" alt="在手机端查看 Syncthing 同步的文件"></p>
+<hr class="footnotes-sep">
+<section class="footnotes">
+<ol class="footnotes-list">
+<li id="fn1" class="footnote-item"><p>这是一个闭源软件 <a href="#fnref1" class="footnote-backref">↩︎</a></p>
+</li>
+</ol>
+</section>
+</div>
+      </div>
+      <div class="footer">
+         <a>生成式人工智能使用与原创性声明</a>
+      </div>
+      <div class="dialog-background" id="declaration-generative-ai-and-copyright">
+         <div class="card">
+            <div class="title">
+               生成式人工智能使用与原创性声明
+            </div>
+            <div class="content">
+               除非另有明确说明，此站点的博客内容、源代码均由人类创作。少部分使用人工智能生成的内容均经过人类仔细审核。<br/>
+               默认地，此站点下的原创内容遵循 <a href="https://creativecommons.org/licenses/by-nc/4.0/">Creative Commons Attribution-NonCommercial 4.0 International</a> 许可证。<br />
+               此站点的源代码开源于 <a href="https://github.com/waterblock79/waterblock79.github.io/">GitHub</a>。<br />
+            </div>
+         </div>
+      </div>
+      <script>
+         hljs.highlightAll();
+      </script>
+      <script src="/assets/scripts.js"></script>
+      <script>
+         // 弹出 Toast
+         let toastTimer = null;
+         let toastEl = null;
+         const toast = (innerHTML, timeoutMs = 2000) => {
+            if (!toastEl) {
+               toastEl = document.createElement('div');
+               toastEl.id = 'toast';
+               document.body.appendChild(toastEl);
+            }
+
+            if (toastTimer) {
+               clearTimeout(toastTimer);
+               toastTimer = null;
+            }
+
+            toastEl.classList.remove('show', 'hide');
+            void toastEl.offsetWidth;
+            toastEl.innerHTML = innerHTML;
+            toastEl.classList.add('show');
+            toastTimer = setTimeout(() => {
+               toastEl.classList.remove('show');
+               toastEl.classList.add('hide');
+               const onFinish = () => {
+               toastEl.removeEventListener('animationend', onFinish);
+               toastEl.classList.remove('hide');
+               };
+               toastEl.addEventListener('animationend', onFinish);
+               toastTimer = null;
+            }, timeoutMs);
+         }
+         // 单行图片处理
+         document.querySelectorAll('.post-content > .content p > img:only-child').forEach((img) => {
+            if (img.parentNode.childNodes.length > 1) return;
+            img.parentElement.classList.add('figure');
+            img.classList.add('only-child');
+            const alt = document.createElement('div');
+            alt.classList.add('image-alt');
+            alt.innerText = img.getAttribute('alt');
+            img.parentElement.append(alt);
+         });
+         // 图片点击放大
+         document.querySelectorAll('.post-content > .content img').forEach((img) => {
+            img.addEventListener('click', () => {
+               window.open(img.getAttribute('src'));
+            })
+         });
+         // 为标题添加 id
+         document.querySelectorAll('h1, h2, h3, h4').forEach((title) => {
+            title.id = title.innerText;
+         })
+         // 文章目录
+         const postTitles = document.querySelector('.post-menu .titles');
+         const titleElements = document.querySelectorAll('.markdown-body h1, .markdown-body h2, .markdown-body h3, .markdown-body h4');
+         if (titleElements.length > 1) {
+            // 查找标题、插入到 .titles 中，并根据类型设置加粗 / 左间距
+            let titleElementMin = "H9";
+            titleElements.forEach(el => {
+               if (el.tagName < titleElementMin) titleElementMin = el.tagName;
+            });
+            titleElements.forEach(el => {
+               const a = document.createElement('a');
+               a.href = `#${el.id}`;
+               a.innerText = el.innerText.replace(/\[[^\]]+\]/g, '');
+               if (el.tagName == titleElementMin) a.style.fontWeight = '600';
+               a.style.marginLeft = { "H1": '0', "H2": '0.5rem', "H3": '1rem', "H4": '1.5rem' }[el.tagName];
+               postTitles.appendChild(a);
+            });
+         }
+            // Hover 左下角按钮时展开
+            const ptContainer = document.querySelector('.post-menu .titles-container');
+            ptContainer.style.setProperty('--width', `${postTitles.offsetWidth}px`);
+            ptContainer.style.setProperty('--height', `${postTitles.offsetHeight}px`);
+            new ResizeObserver(entries => {
+               for (let entry of entries) {
+                  if (entry.target == postTitles) {
+                     ptContainer.style.setProperty('--width', `${postTitles.offsetWidth}px`);
+                     ptContainer.style.setProperty('--height', `${postTitles.offsetHeight}px`);
+                  }
+               }
+            }).observe(postTitles);
+            // 回到顶部
+            document.querySelector('.post-menu .icon').addEventListener('click', () => {
+               window.scrollTo({
+                  top: 0,
+                  behavior: "smooth"
+               });
+            })
+         // 分享文章 & 查看源代码
+         document.querySelector('#share-btn').addEventListener('click', () => {
+            navigator.clipboard.writeText(`${document.title}\n${window.location.href}`)
+               .then(() => {
+                  toast('已复制到剪贴板');
+               })
+         });
+         document.querySelector('#view-source-btn').addEventListener('click', () => {
+            window.open('https://cdn.jsdelivr.net/gh/waterblock79/waterblock79.github.io@main/sources/通过开源工具提升多端协同的移动生产力.md');
+         });
+         // 回到主页
+         document.querySelector('.post-menu-home').addEventListener('click', () => {
+            window.location.href = '/';
+         });
+
+         // 移动端布局
+         const useMobileLayout = window.innerWidth <= 768;
+         if (useMobileLayout) {
+            document.body.classList.add('mobile-layout-post');
+         }
+
+         document.querySelectorAll('.dialog-background').forEach((dialog) => {
+            dialog.addEventListener('click', (e) => {
+               if (e.target === dialog) closeDialog(dialog.id);
+            });
+         });
+
+         document.querySelector('.footer a').addEventListener('click', () => {
+            openDialog('declaration-generative-ai-and-copyright');
+         });
+      </script>
+   </body>
+</html>
